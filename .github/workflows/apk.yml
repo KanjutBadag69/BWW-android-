@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_NAME: "The Blinded Witches’ Well"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Siapkan file game
+        run: |
+          mkdir -p www
+          rsync -a --exclude www --exclude .git --exclude .github --exclude node_modules ./ www/
+      - name: Buat proyek Android
+        run: |
+          rm -f package.json package-lock.json capacitor.config.*
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
+          npx cap init "$APP_NAME" com.nozomipro.bww --web-dir www
+          npx cap add android
+      - name: Ikon dan landscape
+        run: |
+          RES=android/app/src/main/res
+          if [ -f icon/icon-512.png ]; then
+            rm -rf $RES/mipmap-anydpi-v26
+            for d in $RES/mipmap-*; do
+              cp icon/icon-512.png $d/ic_launch
