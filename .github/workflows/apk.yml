@@ -29,10 +29,19 @@ jobs:
           npm install -D @capacitor/cli@7
           npx cap init "$APP_NAME" com.nozomipro.bww --web-dir www
           npx cap add android
-      - name: Ikon dan landscape
+      - name: Pasang ikon
         run: |
-          RES=android/app/src/main/res
-          if [ -f icon/icon-512.png ]; then
-            rm -rf $RES/mipmap-anydpi-v26
-            for d in $RES/mipmap-*; do
-              cp icon/icon-512.png $d/ic_launch
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          find android/app/src/main/res -path '*mipmap*' -name 'ic_launcher*.png' -exec cp icon/icon-512.png {} \;
+      - name: Kunci landscape
+        run: |
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+      - name: Build
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bww-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
