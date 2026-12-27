@@ -1,0 +1,6 @@
+﻿*.jks
+*.keystore
+*.apk
+*.aab
+save/
+node_modules/

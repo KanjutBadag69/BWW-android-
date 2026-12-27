@@ -1,0 +1,1 @@
+Game_Temp.prototype.setDestination = function(x, y) {};
